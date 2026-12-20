@@ -9,34 +9,59 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preload" as="image" href="icon-512.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --void:#0C0F12;--panel:#151A1F;--line:#2A323A;--halo:#ECE6D6;--steel:#9AA4AD;--lilac:#B9A6F2;--aqua:#6FE3E1;
+  --void:#0C0F12;--panel:#151A1F;--line:#2A323A;--halo:#ECE6D6;--steel:#9AA4AD;--lilac:#B9A6F2;--lilac-mid:#8A74D6;--aqua:#6FE3E1;
   --hull:#EEF1F3;--card:#FFFFFF;--hair:#E3E8EC;--text:#0C0F12;--muted:#55606A;--lilac-ink:#6550C4;--lilac-soft:#ECE7FC;
 }
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;min-height:100%}
 body{background:var(--hull);color:var(--text);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+body.booting{overflow:hidden}
 .mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;line-height:16px;letter-spacing:.16em;text-transform:uppercase}
 a{color:inherit;text-decoration:none}
 a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--hull),0 0 0 4px var(--lilac-ink)}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* Graphite header: the mark, the label, the room name */
+/* ---------- Boot: power-on sequence ---------- */
+#boot{position:fixed;inset:0;z-index:10;display:grid;place-items:center;cursor:pointer}
+#boot .half{position:absolute;left:0;right:0;height:50.5%;background:var(--void);transition:transform .55s cubic-bezier(.7,0,.2,1)}
+#boot .top{top:0}
+#boot .bot{bottom:0}
+/* the bulkhead seam: a notched edge with the lilac strip, on each half */
+#boot .top::after,#boot .bot::before{content:"";position:absolute;left:30%;right:30%;height:2px;background:var(--lilac);opacity:0;transition:opacity .2s}
+#boot .top::after{bottom:0}
+#boot .bot::before{top:0}
+#boot.open .top{transform:translateY(-101%)}
+#boot.open .bot{transform:translateY(101%)}
+#boot.open .top::after,#boot.open .bot::before{opacity:1}
+#boot .core{position:relative;display:flex;flex-direction:column;align-items:center;gap:18px;transition:opacity .25s,transform .35s}
+#boot.open .core{opacity:0;transform:scale(.96)}
+#boot .mark{width:132px;height:132px;opacity:0;transform:scale(.88);animation:markOn .7s cubic-bezier(.2,.8,.2,1) .1s forwards}
+#boot .glow{position:absolute;top:-20px;width:172px;height:172px;border-radius:50%;background:radial-gradient(closest-side,rgba(85,212,110,.22),rgba(85,212,110,0));opacity:0;animation:glowOn 1.4s ease-out .3s forwards}
+#boot .sys{color:var(--steel);white-space:nowrap;clip-path:inset(0 100% 0 0);animation:type .55s steps(14,end) .55s forwards}
+#boot .bar{width:168px;height:2px;background:var(--line);border-radius:2px;overflow:hidden}
+#boot .bar i{display:block;height:100%;width:0;background:var(--lilac);animation:fill 1s cubic-bezier(.4,0,.2,1) .45s forwards}
+#boot .status{color:var(--steel);font-size:10px;min-height:16px;opacity:.85}
+@keyframes markOn{to{opacity:1;transform:scale(1)}}
+@keyframes glowOn{0%{opacity:0}45%{opacity:1}100%{opacity:.5}}
+@keyframes type{to{clip-path:inset(0 0 0 0)}}
+@keyframes fill{to{width:100%}}
+
+/* ---------- Graphite header ---------- */
 header{background:var(--void);color:var(--halo);padding:calc(env(safe-area-inset-top) + 22px) 20px 26px}
 .head{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:16px}
 .head img{width:56px;height:56px;flex:none}
 .head .mono{color:var(--steel)}
 .head h1{margin:2px 0 0;font-size:30px;line-height:1.1;font-weight:600}
 .head p{margin:4px 0 0;color:var(--steel);font-size:14px}
-/* The bulkhead edge with its one lilac strip */
 .edge{height:14px;background:var(--void);clip-path:polygon(0 0,100% 0,100% 30%,70% 30%,66% 100%,34% 100%,30% 30%,0 30%);position:relative}
 .edge::after{content:"";position:absolute;left:34%;right:34%;bottom:0;height:2px;background:var(--lilac)}
 
-/* Hull working surface: the rooms */
+/* ---------- Hull: the rooms ---------- */
 main{max-width:640px;margin:0 auto;padding:20px 16px calc(env(safe-area-inset-bottom) + 28px)}
 .section{color:var(--muted);margin:4px 4px 10px}
 .rooms{display:grid;gap:10px}
@@ -53,13 +78,33 @@ a.room:hover{border-color:var(--lilac-ink)}
 .room.off{background:transparent;border-style:dashed}
 .room.off .ico{background:var(--hair)}
 .room.off .ico svg{stroke:var(--muted)}
-.room.off .txt .mono{color:var(--muted)}
-.room.off .txt h2{color:var(--muted)}
+.room.off .txt .mono,.room.off .txt h2{color:var(--muted)}
 .tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border:1px solid var(--hair);border-radius:6px;padding:3px 6px;flex:none}
-footer{max-width:640px;margin:18px auto 0;padding:0 20px;color:var(--muted);font-size:13px}
+footer{max-width:640px;margin:18px auto 0;padding:0 20px 24px;color:var(--muted);font-size:13px}
+/* rooms rise in, one after another, as the doors open */
+.room{opacity:0;transform:translateY(10px)}
+body.ready .room{animation:rise .45s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:calc(var(--i) * 60ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+  .room{opacity:1;transform:none}
+}
 </style>
 </head>
-<body>
+<body class="booting">
+<div id="boot" aria-hidden="true">
+  <div class="half top"></div>
+  <div class="half bot"></div>
+  <div class="core">
+    <div class="glow"></div>
+    <img class="mark" src="icon-512.png" alt="">
+    <div class="sys mono">BASE // TEMPLE</div>
+    <div class="bar"><i></i></div>
+    <div class="status mono" id="status">Powering on</div>
+  </div>
+</div>
+
 <header>
   <div class="head">
     <img src="icon-192.png" alt="GreenOrc mark">
@@ -103,14 +148,35 @@ footer{max-width:640px;margin:18px auto 0;padding:0 20px;color:var(--muted);font
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
   const arrow = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
-  document.getElementById("rooms").innerHTML = ROOMS.map(r => {
+  document.getElementById("rooms").innerHTML = ROOMS.map((r, i) => {
     const inner = `<div class="ico">${svg(r.icon)}</div><div class="txt"><div class="mono">BASE // ${esc(r.key)}</div><h2>${esc(r.name)}</h2><p>${esc(r.holds)}</p></div>`;
     return r.url
-      ? `<a class="room" href="${esc(r.url)}">${inner}${arrow}</a>`
-      : `<div class="room off">${inner}<span class="tag">Not linked</span></div>`;
+      ? `<a class="room" style="--i:${i}" href="${esc(r.url)}">${inner}${arrow}</a>`
+      : `<div class="room off" style="--i:${i}">${inner}<span class="tag">Not linked</span></div>`;
   }).join("");
   const live = ROOMS.filter(r => r.url).length;
   document.getElementById("foot").textContent = `${live} of ${ROOMS.length} rooms linked.`;
+
+  // Boot: mark powers on, label types, lilac strip fills, then the bulkhead doors part.
+  const boot = document.getElementById("boot"), status = document.getElementById("status");
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const timers = [];
+  let done = false;
+  const finish = () => {
+    if (done) return; done = true;
+    timers.forEach(clearTimeout);
+    boot.classList.add("open");
+    document.body.classList.add("ready");
+    document.body.classList.remove("booting");
+    setTimeout(() => boot.remove(), calm ? 0 : 650);
+  };
+  if (calm) finish();
+  else {
+    timers.push(setTimeout(() => { status.textContent = "Linking rooms"; }, 650));
+    timers.push(setTimeout(() => { status.textContent = `${live} of ${ROOMS.length} rooms online`; }, 1150));
+    timers.push(setTimeout(finish, 1600));
+    boot.addEventListener("click", finish);
+  }
 
   if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 }
