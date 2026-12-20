@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The Temple</title>
+<meta name="theme-color" content="#0C0F12">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --void:#0C0F12;--panel:#151A1F;--line:#2A323A;--halo:#ECE6D6;--steel:#9AA4AD;--lilac:#B9A6F2;--aqua:#6FE3E1;
+  --hull:#EEF1F3;--card:#FFFFFF;--hair:#E3E8EC;--text:#0C0F12;--muted:#55606A;--lilac-ink:#6550C4;--lilac-soft:#ECE7FC;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;min-height:100%}
+body{background:var(--hull);color:var(--text);font:16px/1.5 "Space Grotesk",system-ui,sans-serif;overflow-x:clip}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:11px;line-height:16px;letter-spacing:.16em;text-transform:uppercase}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:none;box-shadow:0 0 0 2px var(--hull),0 0 0 4px var(--lilac-ink)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* Graphite header: the mark, the label, the room name */
+header{background:var(--void);color:var(--halo);padding:calc(env(safe-area-inset-top) + 22px) 20px 26px}
+.head{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:16px}
+.head img{width:56px;height:56px;flex:none}
+.head .mono{color:var(--steel)}
+.head h1{margin:2px 0 0;font-size:30px;line-height:1.1;font-weight:600}
+.head p{margin:4px 0 0;color:var(--steel);font-size:14px}
+/* The bulkhead edge with its one lilac strip */
+.edge{height:14px;background:var(--void);clip-path:polygon(0 0,100% 0,100% 30%,70% 30%,66% 100%,34% 100%,30% 30%,0 30%);position:relative}
+.edge::after{content:"";position:absolute;left:34%;right:34%;bottom:0;height:2px;background:var(--lilac)}
+
+/* Hull working surface: the rooms */
+main{max-width:640px;margin:0 auto;padding:20px 16px calc(env(safe-area-inset-bottom) + 28px)}
+.section{color:var(--muted);margin:4px 4px 10px}
+.rooms{display:grid;gap:10px}
+.room{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--hair);border-radius:12px;padding:14px 14px 14px 16px;min-height:76px;transition:border-color .15s,transform .1s}
+a.room:active{transform:scale(.985)}
+a.room:hover{border-color:var(--lilac-ink)}
+.ico{width:44px;height:44px;border-radius:10px;background:var(--lilac-soft);display:grid;place-items:center;flex:none}
+.ico svg{width:22px;height:22px;stroke:var(--lilac-ink);fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.txt{flex:1}
+.txt .mono{color:var(--lilac-ink);font-size:10px;letter-spacing:.14em}
+.txt h2{margin:1px 0 0;font-size:18px;line-height:1.25;font-weight:600}
+.txt p{margin:2px 0 0;color:var(--muted);font-size:14px;line-height:1.35}
+.go{width:20px;height:20px;stroke:var(--muted);fill:none;stroke-width:2;flex:none}
+.room.off{background:transparent;border-style:dashed}
+.room.off .ico{background:var(--hair)}
+.room.off .ico svg{stroke:var(--muted)}
+.room.off .txt .mono{color:var(--muted)}
+.room.off .txt h2{color:var(--muted)}
+.tag{font-family:"JetBrains Mono",monospace;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);border:1px solid var(--hair);border-radius:6px;padding:3px 6px;flex:none}
+footer{max-width:640px;margin:18px auto 0;padding:0 20px;color:var(--muted);font-size:13px}
+</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <img src="icon-192.png" alt="GreenOrc mark">
+    <div>
+      <div class="mono">BASE // TEMPLE</div>
+      <h1>The Temple</h1>
+      <p>Finances, home and admin</p>
+    </div>
+  </div>
+</header>
+<div class="edge" aria-hidden="true"></div>
+
+<main>
+  <div class="section mono">Rooms</div>
+  <div class="rooms" id="rooms"></div>
+</main>
+<footer id="foot"></footer>
+
+<script>
+{
+  // Each room: its label, name, what it holds, an icon and its link. Put a link in "url" to switch a room on.
+  const ROOMS = [
+    { key: "ARCHIVES", name: "Archives", holds: "Financial records, tax and documents", icon: "archive",
+      url: "https://docs.google.com/spreadsheets/d/1RaUo42cBVdyhvP4a4w-dcEKRymDOIweJNG5T_zLXlps/edit" },
+    { key: "COUNCIL", name: "Council", holds: "Net worth", icon: "chart", url: "" },
+    { key: "STORES", name: "Quartermaster", holds: "Budget and spending", icon: "wallet", url: "" },
+    { key: "RESTORATION", name: "Restoration", holds: "House renovation: shopping list", icon: "hammer",
+      url: "https://docs.google.com/spreadsheets/d/1jfjnclxBkW40lpLR-MG8-gfmJanHAEGpDzq5o-sA6Q8/edit" },
+    { key: "BRIEFING", name: "Briefing Room", holds: "To-dos, notebooks and planning", icon: "list", url: "" },
+    { key: "HOUSEHOLD", name: "Household", holds: "Kids' space: Star Chart, sums, reading", icon: "star",
+      url: "https://docs.google.com/spreadsheets/d/1X0yyU2OlJqatZ8pHt8i3sUICcxOWMT6p8j4R5cpLBSc/edit" },
+  ];
+  const ICONS = {
+    archive: '<rect x="3" y="4" width="18" height="5" rx="1.5"/><path d="M5 9v9.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V9"/><path d="M10 13h4"/>',
+    chart: '<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+    wallet: '<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M16 12.5h2M3 10h18"/>',
+    hammer: '<path d="M14 6l4 4M12.5 7.5l-8 8a1.8 1.8 0 0 0 2.5 2.5l8-8M13 4l2-1 6 6-1 2"/>',
+    list: '<path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/>',
+    star: '<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const svg = k => `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[k]}</svg>`;
+  const arrow = '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+  document.getElementById("rooms").innerHTML = ROOMS.map(r => {
+    const inner = `<div class="ico">${svg(r.icon)}</div><div class="txt"><div class="mono">BASE // ${esc(r.key)}</div><h2>${esc(r.name)}</h2><p>${esc(r.holds)}</p></div>`;
+    return r.url
+      ? `<a class="room" href="${esc(r.url)}">${inner}${arrow}</a>`
+      : `<div class="room off">${inner}<span class="tag">Not linked</span></div>`;
+  }).join("");
+  const live = ROOMS.filter(r => r.url).length;
+  document.getElementById("foot").textContent = `${live} of ${ROOMS.length} rooms linked.`;
+
+  if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+}
+</script>
+</body>
+</html>
